@@ -106,7 +106,15 @@
     "set_password_btn": "Set password and access",
     "passwords_mismatch": "Passwords do not match",
     "password_min_length": "Password must be at least 6 characters",
-    "password_set": "Password set. Welcome!"
+    "password_set": "Password set. Welcome!",
+    "forgot_link": "Forgot your password?",
+    "forgot_title": "Reset password",
+    "forgot_desc": "Enter your email and we will send you a link to create a new password.",
+    "send_reset": "Send link",
+    "back_to_login": "Back to sign in",
+    "reset_sent": "If the email is registered, you will receive a link in a few minutes.",
+    "recovery_desc": "Enter your new password.",
+    "link_expired": "The link is invalid or has expired. Request a new one."
   },
   "admin": {
     "dashboard": "Admin Dashboard",

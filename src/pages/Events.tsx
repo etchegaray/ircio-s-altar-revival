@@ -24,10 +24,20 @@ const Events = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('events')
-        .select('*, event_registrations(id)')
+        .select('*')
         .order('date', { ascending: true });
       if (error) throw error;
       return data;
+    },
+  });
+
+  // Solo se piden totales: los datos de los inscritos no son públicos.
+  const { data: counts } = useQuery({
+    queryKey: ['events', 'counts'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('event_registration_counts');
+      if (error) throw error;
+      return new Map(data.map((row) => [row.event_id, Number(row.attendees)]));
     },
   });
 
@@ -74,8 +84,9 @@ const Events = () => {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {events.map((event) => {
-              const attendeeCount = (event.event_registrations as { id: string }[])?.length ?? 0;
-              const isFull = event.max_attendees !== null && attendeeCount >= event.max_attendees;
+              const attendeeCount = counts ? counts.get(event.id) ?? 0 : null;
+              const isFull =
+                event.max_attendees !== null && attendeeCount !== null && attendeeCount >= event.max_attendees;
               const isRegistered = registered.has(event.id);
 
               return (
@@ -101,7 +112,7 @@ const Events = () => {
                           <span>{event.location}</span>
                         </div>
                       )}
-                      {event.max_attendees !== null && (
+                      {event.max_attendees !== null && attendeeCount !== null && (
                         <div className="flex items-center gap-2">
                           <Users className="h-4 w-4 shrink-0" />
                           <span>

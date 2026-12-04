@@ -1,4 +1,5 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
+import { clip, parseDonationAmount } from "../_shared/checkout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,10 +22,17 @@ Deno.serve(async (req) => {
       apiVersion: "2023-10-16",
     });
 
-    const { amount, donor_name, donor_email, show_name, success_url, cancel_url } =
+    const { amount: rawAmount, donor_name, donor_email, show_name, success_url, cancel_url } =
       await req.json();
 
-    if (!amount || amount <= 0 || !donor_name || !donor_email) {
+    let amount = 0;
+    try {
+      amount = parseDonationAmount(rawAmount);
+    } catch {
+      amount = 0;
+    }
+
+    if (!amount || !donor_name || !donor_email) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -50,8 +58,8 @@ Deno.serve(async (req) => {
       metadata: {
         payment_type: "donation",
         amount: String(amount),
-        donor_name,
-        donor_email,
+        donor_name: clip(donor_name),
+        donor_email: clip(donor_email),
         show_name: String(show_name),
       },
       success_url: success_url || "https://example.com/success",

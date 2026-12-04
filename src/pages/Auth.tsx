@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,7 +11,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { toast } from 'sonner';
 
 // Capture the hash synchronously before Supabase clears it
-const isInviteHash = window.location.hash.includes('type=invite');
+const initialHash = new URLSearchParams(window.location.hash.slice(1));
+// Invitations and recovery links both land here and require choosing a password
+const linkType = initialHash.get('type');
+const isSetPasswordHash = linkType === 'invite' || linkType === 'recovery';
+// Expired or already used email links come back with an error instead
+const isLinkError = initialHash.has('error');
+
+type Mode = 'login' | 'forgot' | 'set-password';
 
 const Auth = () => {
   const { t } = useTranslation();
@@ -23,9 +30,13 @@ const Auth = () => {
   const [loading, setLoading]   = useState(false);
 
   // Invite / set-password state
-  const [mode]        = useState<'login' | 'set-password'>(isInviteHash ? 'set-password' : 'login');
+  const [mode, setMode] = useState<Mode>(isSetPasswordHash ? 'set-password' : 'login');
   const [newPassword, setNewPassword]     = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  useEffect(() => {
+    if (isLinkError) toast.error(t('auth.link_expired'), { id: 'link-expired' });
+  }, [t]);
 
   if (authLoading) {
     return (
@@ -54,6 +65,21 @@ const Auth = () => {
     }
   };
 
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth`,
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success(t('auth.reset_sent'));
+      setMode('login');
+    }
+  };
+
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword.length < 6) {
@@ -71,6 +97,7 @@ const Auth = () => {
       toast.error(error.message);
     } else {
       toast.success(t('auth.password_set'));
+      setMode('login');
       navigate('/admin');
     }
   };
@@ -83,7 +110,9 @@ const Auth = () => {
             <>
               <CardHeader>
                 <CardTitle className="text-center">{t('auth.set_password_title')}</CardTitle>
-                <CardDescription className="text-center">{t('auth.set_password_desc')}</CardDescription>
+                <CardDescription className="text-center">
+                  {t(linkType === 'recovery' ? 'auth.recovery_desc' : 'auth.set_password_desc')}
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSetPassword} className="space-y-4">
@@ -111,6 +140,33 @@ const Auth = () => {
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? '...' : t('auth.set_password_btn')}
+                  </Button>
+                </form>
+              </CardContent>
+            </>
+          ) : mode === 'forgot' ? (
+            <>
+              <CardHeader>
+                <CardTitle className="text-center">{t('auth.forgot_title')}</CardTitle>
+                <CardDescription className="text-center">{t('auth.forgot_desc')}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleForgot} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="reset-email">{t('auth.email')}</Label>
+                    <Input
+                      id="reset-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? '...' : t('auth.send_reset')}
+                  </Button>
+                  <Button type="button" variant="link" className="w-full" onClick={() => setMode('login')}>
+                    {t('auth.back_to_login')}
                   </Button>
                 </form>
               </CardContent>
@@ -144,6 +200,9 @@ const Auth = () => {
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? '...' : t('auth.login')}
+                  </Button>
+                  <Button type="button" variant="link" className="w-full" onClick={() => setMode('forgot')}>
+                    {t('auth.forgot_link')}
                   </Button>
                 </form>
               </CardContent>

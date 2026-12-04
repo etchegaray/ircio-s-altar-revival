@@ -107,7 +107,15 @@
     "set_password_btn": "Establecer contraseña y acceder",
     "passwords_mismatch": "Las contraseñas no coinciden",
     "password_min_length": "La contraseña debe tener al menos 6 caracteres",
-    "password_set": "Contraseña establecida. ¡Bienvenido!"
+    "password_set": "Contraseña establecida. ¡Bienvenido!",
+    "forgot_link": "¿Has olvidado tu contraseña?",
+    "forgot_title": "Recuperar contraseña",
+    "forgot_desc": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.",
+    "send_reset": "Enviar enlace",
+    "back_to_login": "Volver al inicio de sesión",
+    "reset_sent": "Si el correo está registrado, recibirás un enlace en unos minutos.",
+    "recovery_desc": "Escribe tu contraseña nueva.",
+    "link_expired": "El enlace no es válido o ha caducado. Solicita uno nuevo."
   },
   "admin": {
     "dashboard": "Panel de Administración",

@@ -11,7 +11,7 @@ const Header = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, isManager, signOut } = useAuth();
 
   const navItems = [
     { path: '/', label: t('nav.home') },
@@ -45,7 +45,7 @@ const Header = () => {
               {item.label}
             </Link>
           ))}
-          {isAdmin && (
+          {isManager && (
             <Link
               to="/admin"
               className={`text-sm font-medium transition-colors hover:text-primary flex items-center gap-1 ${
@@ -102,7 +102,7 @@ const Header = () => {
               {item.label}
             </Link>
           ))}
-          {isAdmin && (
+          {isManager && (
             <Link
               to="/admin"
               onClick={() => setMobileOpen(false)}
