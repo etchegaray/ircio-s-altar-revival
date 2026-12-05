@@ -1,5 +1,6 @@
 {
   "nav": {
+    "videos": "Vídeos",
     "home": "Inicio",
     "finances": "Situación",
     "shop": "Tienda",
@@ -43,7 +44,8 @@
     "description": "Descripción",
     "donor": "Donante",
     "category": "Categoría",
-    "no_data": "Aún no hay datos registrados"
+    "no_data": "Aún no hay datos registrados",
+    "certificates": "Certificados"
   },
   "cart": {
     "title": "Carrito",
@@ -55,6 +57,11 @@
     "added": "\"{{name}}\" añadido al carrito"
   },
   "shop": {
+    "upload_photo": "Subir foto",
+    "image_hint": "JPG, PNG o WebP, máximo 5 MB. También puedes pegar una URL abajo.",
+    "image_uploading": "Subiendo foto…",
+    "image_invalid": "La foto debe ser JPG, PNG o WebP y pesar menos de 5 MB.",
+    "image_upload_error": "No se ha podido subir la foto",
     "title": "Tienda Solidaria",
     "subtitle": "Todos los beneficios se destinan a la restauración del retablo",
     "buy": "Comprar",
@@ -93,6 +100,13 @@
     "no_events": "No hay eventos próximos",
     "full": "Completo"
   },
+  "videos": {
+    "title": "Vídeos",
+    "subtitle": "Conferencias y eventos de la campaña de restauración",
+    "watch": "Ver en YouTube",
+    "empty": "Todavía no hay vídeos publicados",
+    "load_error": "No se han podido cargar los vídeos"
+  },
   "auth": {
     "login_title": "Acceso Administración",
     "email": "Correo electrónico",
@@ -118,6 +132,16 @@
     "link_expired": "El enlace no es válido o ha caducado. Solicita uno nuevo."
   },
   "admin": {
+    "videos_desc": "Gestionar los enlaces a vídeos de YouTube",
+    "videos_title": "Gestión de Vídeos",
+    "add_video": "Añadir vídeo",
+    "edit_video": "Editar vídeo",
+    "delete_video": "Eliminar vídeo",
+    "delete_video_confirm": "¿Eliminar este vídeo de la web?",
+    "video_title": "Título",
+    "video_url": "Enlace de YouTube",
+    "video_date": "Fecha del acto",
+    "video_invalid_url": "Pega un enlace de un vídeo de YouTube.",
     "dashboard": "Panel de Administración",
     "finances_desc": "Gestionar donativos y gastos de la campaña",
     "shop_desc": "Gestionar productos de la tienda solidaria",
@@ -176,7 +200,14 @@
     "show_name_label": "Deseo que mi nombre aparezca en la lista de donantes",
     "pay_button": "Proceder al pago",
     "payment_success": "¡Gracias por tu donativo! Tu aportación ha sido registrada.",
-    "payment_cancelled": "El pago ha sido cancelado."
+    "payment_cancelled": "El pago ha sido cancelado.",
+    "certificate_label": "Quiero certificado de donación",
+    "certificate_note": "El certificado se emitirá con el nombre y apellidos indicados arriba. Tus datos fiscales no se publican.",
+    "nif": "NIF / NIE / CIF",
+    "address": "Domicilio",
+    "postal_code": "Código postal",
+    "city": "Localidad",
+    "invalid_nif": "El NIF no es válido. Revísalo."
   },
   "footer": {
     "description": "Campaña para la restauración del retablo mayor de la parroquia de San Pedro en Ircio, Miranda de Ebro (Burgos).",

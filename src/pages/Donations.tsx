@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { isValidNif } from '../../supabase/functions/_shared/checkout';
 import { Heart } from 'lucide-react';
 
 const Donations = () => {
@@ -21,6 +22,11 @@ const Donations = () => {
     last_name: '',
     email: '',
     show_name: true,
+    wants_certificate: false,
+    nif: '',
+    address: '',
+    postal_code: '',
+    city: '',
   });
 
   useEffect(() => {
@@ -37,6 +43,10 @@ const Donations = () => {
     e.preventDefault();
     const amount = parseFloat(form.amount);
     if (!amount || amount <= 0) return;
+    if (form.wants_certificate && !isValidNif(form.nif)) {
+      toast.error(t('donations.invalid_nif'));
+      return;
+    }
 
     setIsProcessing(true);
     try {
@@ -47,6 +57,9 @@ const Donations = () => {
           donor_name: `${form.first_name} ${form.last_name}`.trim(),
           donor_email: form.email,
           show_name: form.show_name,
+          certificate: form.wants_certificate
+            ? { nif: form.nif, address: form.address, postal_code: form.postal_code, city: form.city }
+            : undefined,
           success_url: `${origin}/donations?payment=success`,
           cancel_url: `${origin}/donations?payment=cancelled`,
         },
@@ -148,6 +161,35 @@ const Donations = () => {
                   {t('donations.show_name_label')}
                 </Label>
               </div>
+
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="wants_certificate"
+                  checked={form.wants_certificate}
+                  onCheckedChange={(checked) => setForm({ ...form, wants_certificate: !!checked })}
+                />
+                <Label htmlFor="wants_certificate" className="cursor-pointer leading-snug font-normal">
+                  {t('donations.certificate_label')}
+                </Label>
+              </div>
+
+              {form.wants_certificate && (
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">{t('donations.certificate_note')}</p>
+                  {(['nif', 'address', 'postal_code', 'city'] as const).map((field) => (
+                    <div key={field}>
+                      <Label htmlFor={field}>{t(`donations.${field}`)} *</Label>
+                      <Input
+                        id={field}
+                        required
+                        maxLength={200}
+                        value={form[field]}
+                        onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <Button type="submit" className="w-full" disabled={isProcessing}>
                 {isProcessing ? '...' : t('donations.pay_button')}

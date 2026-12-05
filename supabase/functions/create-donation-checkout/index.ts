@@ -1,5 +1,5 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
-import { clip, parseDonationAmount } from "../_shared/checkout.ts";
+import { clip, parseCertificate, parseDonationAmount } from "../_shared/checkout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
       apiVersion: "2023-10-16",
     });
 
-    const { amount: rawAmount, donor_name, donor_email, show_name, success_url, cancel_url } =
+    const { amount: rawAmount, donor_name, donor_email, show_name, certificate, success_url, cancel_url } =
       await req.json();
 
     let amount = 0;
@@ -35,6 +35,16 @@ Deno.serve(async (req) => {
     if (!amount || !donor_name || !donor_email) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    let certificateData: ReturnType<typeof parseCertificate>;
+    try {
+      certificateData = parseCertificate(certificate);
+    } catch (e) {
+      return new Response(
+        JSON.stringify({ error: (e as Error).message }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -61,6 +71,7 @@ Deno.serve(async (req) => {
         donor_name: clip(donor_name),
         donor_email: clip(donor_email),
         show_name: String(show_name),
+        ...(certificateData ?? {}),
       },
       success_url: success_url || "https://example.com/success",
       cancel_url: cancel_url || "https://example.com/cancel",

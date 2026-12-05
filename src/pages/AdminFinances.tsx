@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import CertificatesTab from '@/components/admin/CertificatesTab';
 import { Plus, Trash2, Settings, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -188,9 +189,10 @@ const AdminFinances = () => {
 
         {/* Donations & Expenses Tabs */}
         <Tabs defaultValue="donations">
-          <TabsList className="grid w-full grid-cols-2 max-w-md mb-6">
+          <TabsList className="grid w-full grid-cols-3 max-w-md mb-6">
             <TabsTrigger value="donations">{t('finances.donations')}</TabsTrigger>
             <TabsTrigger value="expenses">{t('finances.expenses')}</TabsTrigger>
+            <TabsTrigger value="certificates">{t('finances.certificates')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="donations">
@@ -325,6 +327,10 @@ const AdminFinances = () => {
                 </Table>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="certificates">
+            <CertificatesTab />
           </TabsContent>
         </Tabs>
       </div>

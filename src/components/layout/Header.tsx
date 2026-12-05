@@ -18,6 +18,7 @@ const Header = () => {
     { path: '/finances', label: t('nav.finances') },
     { path: '/shop', label: t('nav.shop') },
     { path: '/events', label: t('nav.events') },
+    { path: '/videos', label: t('nav.videos') },
     { path: '/donations', label: t('nav.donations') },
   ];
 

@@ -156,3 +156,29 @@ export function buildCustomerOrderHtml(order: Record<string, string>, items: Ord
 </body>
 </html>`;
 }
+
+// Solo confirma el pago: no es el certificado fiscal ni promete desgravación.
+export function buildDonationHtml(donation: {
+  donor_name: string;
+  amount: number;
+  date: string; // AAAA-MM-DD
+  certificate_requested: boolean;
+}): string {
+  const date = donation.date.split("-").reverse().join("/");
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <h1 style="color: #8B6914; border-bottom: 2px solid #8B6914; padding-bottom: 10px;">
+    ¡Gracias por tu donativo!
+  </h1>
+  <p>Hola <strong>${escapeHtml(donation.donor_name)}</strong>,</p>
+  <p>Hemos recibido tu donativo de <strong>${donation.amount.toFixed(2)} €</strong> con fecha ${date}.</p>
+  ${donation.certificate_requested ? `<p>Has pedido certificado de donación: tus datos han quedado registrados. Este correo no es el certificado.</p>` : ""}
+  <p style="margin-top: 30px;">¡Gracias por apoyar la restauración del Retablo de Ircio!</p>
+  <p style="color: #999; font-size: 12px; margin-top: 30px; border-top: 1px solid #eee; padding-top: 10px;">
+    Este correo fue generado automáticamente por el sitio web del Retablo de Ircio.
+  </p>
+</body>
+</html>`;
+}

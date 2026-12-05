@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { DollarSign, ShoppingBag, Calendar, Users } from 'lucide-react';
+import { DollarSign, ShoppingBag, Calendar, Users, Video } from 'lucide-react';
 import Layout from '@/components/layout/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,6 +38,13 @@ const Admin = () => {
       titleKey: 'nav.events',
       descKey: 'admin.events_desc',
       path: '/admin/events',
+      requiredRoles: SECTION_ROLES.events,
+    },
+    {
+      icon: Video,
+      titleKey: 'nav.videos',
+      descKey: 'admin.videos_desc',
+      path: '/admin/videos',
       requiredRoles: SECTION_ROLES.events,
     },
   ];

@@ -1,6 +1,6 @@
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.101.1";
-import { sendEmail, buildAdminOrderHtml, buildCustomerOrderHtml, type OrderLineItem } from "../_shared/email.ts";
+import { sendEmail, buildAdminOrderHtml, buildCustomerOrderHtml, buildDonationHtml, type OrderLineItem } from "../_shared/email.ts";
 import { itemsFromMetadata, uuidFrom } from "../_shared/checkout.ts";
 
 const corsHeaders = {
@@ -68,13 +68,42 @@ Deno.serve(async (req) => {
 
       // Handle donation payments
       if (meta.payment_type === "donation") {
-        await insertOnce("donations", {
+        const isNewDonation = await insertOnce("donations", {
           id: recordId,
           amount: totalAmount,
           date: today,
           donor_name: meta.show_name === "true" ? meta.donor_name : "Anónimo",
           description: "Donativo online vía Stripe",
         });
+        // Datos fiscales en tabla aparte: donations es de lectura pública.
+        if (meta.nif) {
+          await insertOnce("donation_certificates", {
+            donation_id: recordId,
+            full_name: meta.donor_name,
+            email: meta.donor_email,
+            nif: meta.nif,
+            address: meta.address,
+            postal_code: meta.postal_code,
+            city: meta.city,
+          });
+        }
+        // Solo la primera vez; un fallo de correo no debe provocar reintentos.
+        if (isNewDonation && meta.donor_email) {
+          try {
+            await sendEmail({
+              to: [meta.donor_email],
+              subject: "Gracias por tu donativo al Retablo de Ircio",
+              html: buildDonationHtml({
+                donor_name: meta.donor_name,
+                amount: totalAmount,
+                date: today,
+                certificate_requested: Boolean(meta.nif),
+              }),
+            });
+          } catch (emailErr) {
+            console.error("Donation confirmation email failed (non-fatal):", emailErr);
+          }
+        }
         return reply(200, { received: true });
       }
 

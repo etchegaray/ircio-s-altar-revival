@@ -89,3 +89,51 @@ export async function uuidFrom(seed: string): Promise<string> {
 export function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
+
+const NIF_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+export const normalizeNif = (value: unknown) => String(value ?? "").toUpperCase().replace(/[\s.-]/g, "");
+
+/** Comprueba el carácter de control de un DNI, NIE o CIF. */
+export function isValidNif(value: unknown): boolean {
+  const nif = normalizeNif(value);
+
+  if (/^[XYZ\d]\d{7}[A-Z]$/.test(nif)) {
+    const number = Number(nif.slice(0, 8).replace(/^[XYZ]/, (c) => String("XYZ".indexOf(c))));
+    return NIF_LETTERS[number % 23] === nif[8];
+  }
+
+  if (/^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(nif)) {
+    const sum = [...nif.slice(1, 8)].reduce((total, char, i) => {
+      const n = Number(char) * (i % 2 === 0 ? 2 : 1);
+      return total + Math.floor(n / 10) + (n % 10);
+    }, 0);
+    const control = (10 - (sum % 10)) % 10;
+    return nif[8] === String(control) || nif[8] === "JABCDEFGHI"[control];
+  }
+
+  return false;
+}
+
+export interface CertificateData {
+  nif: string;
+  address: string;
+  postal_code: string;
+  city: string;
+}
+
+/** Datos para el certificado de donación; null si no se ha pedido. */
+export function parseCertificate(value: unknown): CertificateData | null {
+  if (value === undefined || value === null) return null;
+  const data = value as Partial<CertificateData>;
+  if (!isValidNif(data.nif)) throw new Error("Invalid NIF");
+  const text = (v: unknown) => clip(String(v ?? "").trim());
+  const result = {
+    nif: normalizeNif(data.nif),
+    address: text(data.address),
+    postal_code: text(data.postal_code),
+    city: text(data.city),
+  };
+  if (!result.address || !result.postal_code || !result.city) throw new Error("Missing address");
+  return result;
+}

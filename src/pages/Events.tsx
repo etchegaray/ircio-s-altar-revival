@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { EVENT_REGISTRATION_ENABLED } from '@/lib/features';
 import { toast } from 'sonner';
 import { Calendar, Clock, MapPin, Users } from 'lucide-react';
 
@@ -123,58 +124,60 @@ const Events = () => {
                     </div>
                     {event.description && <p className="text-sm">{event.description}</p>}
 
-                    <div className="mt-auto pt-4">
-                      <Dialog
-                        open={registrationEventId === event.id}
-                        onOpenChange={(open) => {
-                          setRegistrationEventId(open ? event.id : null);
-                          if (!open) setForm({ name: '', email: '' });
-                        }}
-                      >
-                        <DialogTrigger asChild>
-                          <Button
-                            className="w-full"
-                            disabled={isFull || isRegistered}
-                            variant={isRegistered ? 'outline' : 'default'}
-                          >
-                            {isRegistered
-                              ? t('events.registered')
-                              : isFull
-                              ? t('events.full')
-                              : t('events.register')}
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                          <DialogHeader>
-                            <DialogTitle>{event.title}</DialogTitle>
-                          </DialogHeader>
-                          <div className="space-y-4">
-                            <div>
-                              <Label>{t('events.name')}</Label>
-                              <Input
-                                value={form.name}
-                                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                              />
-                            </div>
-                            <div>
-                              <Label>{t('events.email')}</Label>
-                              <Input
-                                type="email"
-                                value={form.email}
-                                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                              />
-                            </div>
+                    {EVENT_REGISTRATION_ENABLED && (
+                      <div className="mt-auto pt-4">
+                        <Dialog
+                          open={registrationEventId === event.id}
+                          onOpenChange={(open) => {
+                            setRegistrationEventId(open ? event.id : null);
+                            if (!open) setForm({ name: '', email: '' });
+                          }}
+                        >
+                          <DialogTrigger asChild>
                             <Button
                               className="w-full"
-                              disabled={!form.name || !form.email || register.isPending}
-                              onClick={() => register.mutate(event.id)}
+                              disabled={isFull || isRegistered}
+                              variant={isRegistered ? 'outline' : 'default'}
                             >
-                              {t('events.register_submit')}
+                              {isRegistered
+                                ? t('events.registered')
+                                : isFull
+                                ? t('events.full')
+                                : t('events.register')}
                             </Button>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                    </div>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>{event.title}</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                              <div>
+                                <Label>{t('events.name')}</Label>
+                                <Input
+                                  value={form.name}
+                                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                                />
+                              </div>
+                              <div>
+                                <Label>{t('events.email')}</Label>
+                                <Input
+                                  type="email"
+                                  value={form.email}
+                                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                />
+                              </div>
+                              <Button
+                                className="w-full"
+                                disabled={!form.name || !form.email || register.isPending}
+                                onClick={() => register.mutate(event.id)}
+                              >
+                                {t('events.register_submit')}
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               );

@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
+import { InvalidImageError, PRODUCT_IMAGE_TYPES, uploadProductImage } from '@/lib/productImages';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus, Trash2, Mail, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -65,6 +66,13 @@ const AdminShop = () => {
 
   const [newProduct, setNewProduct] = useState({ name: '', description: '', price: '', image_url: '' });
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+
+  const uploadImage = useMutation({
+    mutationFn: uploadProductImage,
+    onSuccess: (url) => setNewProduct((p) => ({ ...p, image_url: url })),
+    onError: (error) =>
+      toast.error(t(error instanceof InvalidImageError ? 'shop.image_invalid' : 'shop.image_upload_error')),
+  });
 
   const addProduct = useMutation({
     mutationFn: async () => {
@@ -189,10 +197,30 @@ const AdminShop = () => {
                         <Input type="number" step="0.01" min="0" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} />
                       </div>
                       <div>
+                        <Label htmlFor="product-photo">{t('shop.upload_photo')}</Label>
+                        <Input
+                          id="product-photo"
+                          type="file"
+                          accept={PRODUCT_IMAGE_TYPES.join(',')}
+                          disabled={uploadImage.isPending}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) uploadImage.mutate(file);
+                            e.target.value = '';
+                          }}
+                        />
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {uploadImage.isPending ? t('shop.image_uploading') : t('shop.image_hint')}
+                        </p>
+                        {newProduct.image_url && (
+                          <img src={newProduct.image_url} alt="" className="mt-2 h-32 rounded-md object-cover" />
+                        )}
+                      </div>
+                      <div>
                         <Label>{t('shop.image_url')}</Label>
                         <Input value={newProduct.image_url} onChange={(e) => setNewProduct({ ...newProduct, image_url: e.target.value })} placeholder="https://..." />
                       </div>
-                      <Button onClick={() => addProduct.mutate()} disabled={!newProduct.name || !newProduct.price} className="w-full">
+                      <Button onClick={() => addProduct.mutate()} disabled={!newProduct.name || !newProduct.price || uploadImage.isPending} className="w-full">
                         {t('admin.add')}
                       </Button>
                     </div>

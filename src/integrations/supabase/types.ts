@@ -35,6 +35,47 @@ export type Database = {
         }
         Relationships: []
       }
+      donation_certificates: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          donation_id: string
+          email: string
+          full_name: string
+          nif: string
+          postal_code: string
+        }
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          donation_id: string
+          email: string
+          full_name: string
+          nif: string
+          postal_code: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          donation_id?: string
+          email?: string
+          full_name?: string
+          nif?: string
+          postal_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "donation_certificates_donation_id_fkey"
+            columns: ["donation_id"]
+            isOneToOne: true
+            referencedRelation: "donations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       donations: {
         Row: {
           amount: number
@@ -285,6 +326,30 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      videos: {
+        Row: {
+          created_at: string
+          event_date: string | null
+          id: string
+          title: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          title: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          title?: string
+          url?: string
         }
         Relationships: []
       }

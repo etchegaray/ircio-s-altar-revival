@@ -1,5 +1,6 @@
 {
   "nav": {
+    "videos": "Videos",
     "home": "Home",
     "finances": "Campaign",
     "shop": "Shop",
@@ -42,7 +43,8 @@
     "description": "Description",
     "donor": "Donor",
     "category": "Category",
-    "no_data": "No data recorded yet"
+    "no_data": "No data recorded yet",
+    "certificates": "Certificates"
   },
   "cart": {
     "title": "Cart",
@@ -54,6 +56,11 @@
     "added": "\"{{name}}\" added to cart"
   },
   "shop": {
+    "upload_photo": "Upload photo",
+    "image_hint": "JPG, PNG or WebP, 5 MB maximum. You can also paste a URL below.",
+    "image_uploading": "Uploading photo…",
+    "image_invalid": "The photo must be JPG, PNG or WebP and under 5 MB.",
+    "image_upload_error": "The photo could not be uploaded",
     "title": "Charity Shop",
     "subtitle": "All proceeds go towards the restoration of the altarpiece",
     "buy": "Buy",
@@ -92,6 +99,13 @@
     "no_events": "No upcoming events",
     "full": "Full"
   },
+  "videos": {
+    "title": "Videos",
+    "subtitle": "Talks and events of the restoration campaign",
+    "watch": "Watch on YouTube",
+    "empty": "No videos published yet",
+    "load_error": "The videos could not be loaded"
+  },
   "auth": {
     "login_title": "Admin Login",
     "email": "Email",
@@ -117,6 +131,16 @@
     "link_expired": "The link is invalid or has expired. Request a new one."
   },
   "admin": {
+    "videos_desc": "Manage links to YouTube videos",
+    "videos_title": "Video Management",
+    "add_video": "Add video",
+    "edit_video": "Edit video",
+    "delete_video": "Delete video",
+    "delete_video_confirm": "Remove this video from the website?",
+    "video_title": "Title",
+    "video_url": "YouTube link",
+    "video_date": "Event date",
+    "video_invalid_url": "Paste a link to a YouTube video.",
     "dashboard": "Admin Dashboard",
     "finances_desc": "Manage donations and expenses for the campaign",
     "shop_desc": "Manage products in the charity shop",
@@ -175,7 +199,14 @@
     "show_name_label": "I wish my name to appear in the list of donors",
     "pay_button": "Proceed to payment",
     "payment_success": "Thank you for your donation! Your contribution has been recorded.",
-    "payment_cancelled": "Payment was cancelled."
+    "payment_cancelled": "Payment was cancelled.",
+    "certificate_label": "I want a donation certificate",
+    "certificate_note": "The certificate will be issued to the name given above. Your tax details are not published.",
+    "nif": "Spanish tax ID (NIF / NIE / CIF)",
+    "address": "Address",
+    "postal_code": "Postal code",
+    "city": "City",
+    "invalid_nif": "The tax ID is not valid. Please check it."
   },
   "footer": {
     "description": "Campaign for the restoration of the San Pedro Apóstol altarpiece of Ircio, Miranda de Ebro.",

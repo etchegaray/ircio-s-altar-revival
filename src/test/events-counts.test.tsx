@@ -19,6 +19,8 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: async () => ({ data: [{ event_id: "e1", attendees: 2 }], error: null }),
   },
 }));
+// La función está oculta en la web, pero se sigue probando para cuando se reactive.
+vi.mock("@/lib/features", () => ({ EVENT_REGISTRATION_ENABLED: true }));
 vi.mock("@/components/layout/Layout", () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
